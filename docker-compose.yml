@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # 1. フロントエンド (Vue 3 / Vite / Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: monitoring-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./volumes/media:/usr/share/nginx/html/media:ro # アップロードされたメディアファイルの共有（読込専用）
+    depends_on:
+      - backend
+      - mediamtx
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - default
+
+  # 2. バックエンド (Node.js API & WebSocket & BLEスキャナー)
+  # 2. バックエンド (Node.js API & WebSocket & BLEスキャナー)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: monitoring-backend
+    # --- 本番（Ubuntu）用に以下のコメントアウトを外す ---
+    network_mode: "host"
+    privileged: true
+    # ----------------------------------------------------
+    # ※ポートマッピングは network_mode: "host" と競合するためコメントアウト
+    # ports:
+    #   - "3000:3000"
+    volumes:
+      - /run/dbus:/run/dbus:ro # これもコメントアウトを外す
+      - ./volumes/media:/app/volumes/media
+      - ./volumes/data:/app/volumes/data
+      - ./volumes/recordings:/app/volumes/recordings
+    env_file:
+      - .env
+    environment:
+      - MEDIA_DIR=/app/volumes/media
+      - DATA_DIR=/app/volumes/data
+    restart: unless-stopped
+
+  # 3. ストリーミングサーバー (MediaMTX)
+  mediamtx:
+    image: bluenviron/mediamtx:1.6.0
+    container_name: monitoring-mediamtx
+    ports:
+      - "8554:8554" # RTSP
+      - "8889:8889" # WebRTC / WHEP
+      - "8888:8888" # HLS
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    environment:
+      - MTX_PATHS_CAM_SOURCE=${CAMERA_RTSP_URL}
+    restart: unless-stopped
+
+networks:
+  default:
+    name: monitoring-network

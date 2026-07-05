@@ -1,0 +1,27 @@
+# MediaMTX Configuration (Reception Monitoring System)
+
+# ログ設定
+logLevel: info
+logDestinations: [stdout]
+
+# 各種配信プロトコルサーバーの有効化とポート設定
+rtsp: yes
+rtspAddress: :8554
+
+hls: yes
+hlsAddress: :8888
+
+webrtc: yes
+webrtcAddress: :8889
+# WHEP/WHIPなどのHTTP WebRTCシグナリング用ポート
+
+# パス構成定義
+paths:
+  # 'cam' パスの設定
+  # docker-compose.yml の環境変数 MTX_PATHS_CAM_SOURCE で上書き可能です。
+    # 接続対象のEZVIZネットワークカメラのRTSPストリームURL
+    # (docker-compose.yml の環境変数 CAMERA_RTSP_URL で上書き推奨)
+    source: rtsp://admin:your_password@your_camera_ip:554/h264/ch1/main/av_stream
+    
+    # 視聴者が接続したときのみカメラから映像の取得を開始する設定（帯域節約）
+    sourceOnDemand: yes

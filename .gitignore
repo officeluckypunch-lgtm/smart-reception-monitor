@@ -1,0 +1,42 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Docker & local volumes data
+# Keep directories but ignore their contents (except .gitkeep)
+volumes/data/*
+!volumes/data/.gitkeep
+volumes/media/*
+!volumes/media/.gitkeep
+volumes/recordings/*
+!volumes/recordings/.gitkeep
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
