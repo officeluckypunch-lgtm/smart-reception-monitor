@@ -58,6 +58,7 @@ services:
       - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
     environment:
       - MTX_PATHS_CAM_SOURCE=${CAMERA_RTSP_URL}
+      - MTX_PATHS_CAM_SOURCEPROTOCOL=tcp
     restart: unless-stopped
 
 networks:

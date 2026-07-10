@@ -82,11 +82,9 @@ onMounted(() => {
   fetchMediaFiles();
   fetchBleStatus();
 
-  // WebSocket 接続開始 (動体検知時に5秒遅延して triggerCameraOverlay を実行)
+  // WebSocket 接続開始 (動体検知時にすぐに triggerCameraOverlay を実行)
   connectWebSocket((source) => {
-    setTimeout(() => {
-      triggerCameraOverlay(source);
-    }, 5000);
+    triggerCameraOverlay(source);
   });
 
   // イベント監視を開始

@@ -53,6 +53,8 @@
           autoplay
           muted
           playsinline
+          v-show="!showMockCameraFeed"
+          @loadeddata="onVideoReady"
         ></video>
 
         <div v-if="showMockCameraFeed" class="mock-feed-graphics" style="position: absolute; inset: 0; background: radial-gradient(circle, #1a1a2e 0%, #080710 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: -1;">
@@ -207,10 +209,9 @@ function resetImageTimer() {
 // --- WebRTC (WHEP) カメラストリーミング制御 ---
 
 async function startCameraStream() {
-  showMockCameraFeed.value = false;
+  showMockCameraFeed.value = true; // 映像の最初のフレームがロードされるまで待機画面を表示
   
   if (!cameraVideoRef.value) {
-    showMockCameraFeed.value = true;
     return;
   }
 
@@ -276,6 +277,11 @@ async function startCameraStream() {
   }
 }
 
+function onVideoReady() {
+  addLog('[WebRTC] カメラ映像の最初のフレームがロードされました。表示を開始します。', 'highlight');
+  showMockCameraFeed.value = false;
+}
+
 function stopCameraStream() {
   if (rtcPeerConnection) {
     addLog('[WebRTC] ストリームを切断しました。');
@@ -285,6 +291,7 @@ function stopCameraStream() {
   if (cameraVideoRef.value) {
     cameraVideoRef.value.srcObject = null;
   }
+  showMockCameraFeed.value = true; // 次回の検知時に備えて待機画面にリセット
 }
 
 // 監視設定
